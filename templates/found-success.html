@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}ReFind | Thanks for Helping!{% endblock %}
+
+{% block content %}
+<div class="min-h-[75vh] flex items-center justify-center px-4 py-12">
+    <div class="max-w-md w-full text-center fade-up">
+
+        <div class="text-7xl mb-8 animate-bounce" style="display:inline-block;">🎉</div>
+
+        <h1 class="text-4xl font-bold text-gray-900 mb-3 tracking-tight">You're a hero!</h1>
+        <p class="text-gray-400 text-sm mb-3 leading-relaxed">
+            The item owner has been notified and will reach out to you shortly.
+        </p>
+        <p class="text-sm mb-10">
+            The item status has been updated to
+            <span class="status-matched">🔗 Matched</span>
+        </p>
+
+        <div class="flex flex-col gap-3">
+            <a href="/track?id={{ uid }}" class="btn-primary w-full text-center py-3">Track This Item</a>
+            <a href="/found" class="btn-outline w-full text-center py-3">Browse More Items</a>
+            <a href="/" class="text-sm text-gray-400 hover:text-gray-600 transition-colors mt-1">Back to Home</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

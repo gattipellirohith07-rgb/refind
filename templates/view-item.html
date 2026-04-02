@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}ReFind | {{ item["item_name"] }}{% endblock %}
+
+{% block head %}
+<style>
+    .detail-section-label {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: #717171;
+        margin-bottom: 0.5rem;
+    }
+    .contact-box {
+        background: #F7F7F7;
+        border-radius: 1rem;
+        padding: 1.25rem 1.5rem;
+        border: 1.5px solid #EBEBEB;
+    }
+    .found-btn {
+        background: linear-gradient(135deg, #FF385C 0%, #D90B2F 100%);
+        color: #fff;
+        font-weight: 700;
+        font-size: 0.9rem;
+        padding: 0.8rem 1.5rem;
+        border-radius: 0.875rem;
+        border: none;
+        cursor: pointer;
+        transition: opacity 0.2s, transform 0.15s;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+    }
+    .found-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .img-container {
+        border-radius: 1.25rem;
+        overflow: hidden;
+        background: #F7F7F7;
+        aspect-ratio: 1;
+    }
+    .img-container img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    .meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: #F7F7F7;
+        border-radius: 9999px;
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+        color: #374151;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10 md:py-14">
+
+    <!-- Breadcrumb -->
+    <div class="mb-8 fade-up">
+        <a href="/found" class="inline-flex items-center gap-1.5 text-gray-400 text-sm hover:text-gray-800 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Browse Lost Items
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-14">
+
+        <!-- Image -->
+        <div class="fade-up">
+            <div class="img-container">
+                <img src="data:image/jpeg;base64,{{ img }}" alt="{{ item['item_name'] }}">
+            </div>
+        </div>
+
+        <!-- Details -->
+        <div class="flex flex-col gap-6 fade-up fade-up-1">
+
+            <!-- Tags + title -->
+            <div>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <span style="background:#FEF2F2;color:#DC2626;border:1px solid #FECACA;border-radius:9999px;padding:0.2rem 0.75rem;font-size:0.73rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Lost</span>
+                    {% if item.get("category") %}
+                    <span style="background:#F3F4F6;color:#374151;border:1px solid #E5E7EB;border-radius:9999px;padding:0.2rem 0.75rem;font-size:0.73rem;font-weight:600;">{{ item["category"] }}</span>
+                    {% endif %}
+                    <span class="status-{{ item['status'] }}">{{ status_info.icon }} {{ status_info.label }}</span>
+                </div>
+                <p class="text-xs text-gray-400 font-mono mb-2">Ref # {{ item["uuid"] }}</p>
+                <h1 class="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-1">{{ item["item_name"] }}</h1>
+            </div>
+
+            <hr class="border-[#EBEBEB]">
+
+            <!-- Meta pills -->
+            <div class="flex flex-wrap gap-2">
+                <span class="meta-pill">
+                    <svg class="w-4 h-4 text-[#FF385C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    {{ item["location"] }}
+                </span>
+                <span class="meta-pill">
+                    <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    {{ item["date"] }}
+                </span>
+            </div>
+
+            <!-- Description -->
+            <div>
+                <p class="detail-section-label">Description</p>
+                <p class="text-gray-600 text-sm leading-relaxed">{{ item["description"] or "No description provided." }}</p>
+            </div>
+
+            <hr class="border-[#EBEBEB]">
+
+            <!-- Contact -->
+            <div class="contact-box">
+                <p class="detail-section-label mb-3">Contact Owner</p>
+                <div class="flex items-center justify-between flex-wrap gap-4">
+                    <div class="flex items-center gap-3">
+                        <div class="h-10 w-10 bg-white rounded-full flex items-center justify-center shadow-sm border border-[#EBEBEB]">
+                            <svg class="w-4 h-4 text-[#FF385C]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                        </div>
+                        <span class="text-sm text-gray-700 font-medium">{{ item["contact"] }}</span>
+                    </div>
+                    <a href="/report-found/{{ item['uuid'] }}" class="found-btn">
+                        🎉 I Found This!
+                    </a>
+                </div>
+            </div>
+
+            <!-- Track link -->
+            <a href="/track?id={{ item['uuid'] }}" class="btn-outline text-sm text-center py-3 flex items-center justify-center gap-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+                Track Status
+            </a>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ theme.site.name }} Admin — Login</title>
+    {% include 'admin/_head.html' %}
+</head>
+<body style="background:#111; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:1rem;">
+
+    <div style="background:#fff; border-radius:1.25rem; padding:2.5rem; width:100%; max-width:380px; box-shadow:0 24px 64px rgba(0,0,0,0.3);">
+        <div class="text-center mb-8">
+            <div style="width:52px;height:52px;background:linear-gradient(135deg,#FF385C,#D90B2F);border-radius:9999px;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+                <svg width="24" height="24" viewBox="0 0 30 30" fill="none"><path d="M15 2C10.8 2 7.5 5.2 7.5 9.2C7.5 15 15 23 15 23C15 23 22.5 15 22.5 9.2C22.5 5.2 19.2 2 15 2Z" fill="white"/><circle cx="15" cy="9.5" r="3" fill="#FF385C"/></svg>
+            </div>
+            <h1 style="font-size:1.5rem;font-weight:800;color:#222;margin-bottom:0.25rem;">Admin Login</h1>
+            <p style="font-size:0.8rem;color:#717171;">{{ theme.site.name }} control panel</p>
+        </div>
+
+        {% if error %}
+        <div style="margin-bottom:1.25rem;padding:0.75rem 1rem;border-radius:0.75rem;background:#FEF2F2;border:1px solid #FECACA;color:#DC2626;font-size:0.85rem;display:flex;align-items:center;gap:0.5rem;">
+            ⚠️ {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="POST" class="space-y-4">
+            <div>
+                <label style="display:block;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#717171;margin-bottom:0.5rem;">Password</label>
+                <input type="password" name="password" required autofocus
+                       style="width:100%;padding:0.85rem 1rem;border:1.5px solid #DDDDDD;border-radius:0.75rem;font-size:0.9rem;background:#FAFAFA;">
+            </div>
+            <button type="submit" class="admin-btn" style="width:100%;padding:0.85rem;font-size:0.95rem;border-radius:0.75rem;">
+                Log In →
+            </button>
+        </form>
+        <a href="/" style="display:block;text-align:center;font-size:0.75rem;margin-top:1.5rem;color:#B0B0B0;text-decoration:none;" onmouseover="this.style.color='#222'" onmouseout="this.style.color='#B0B0B0'">
+            ← Back to site
+        </a>
+    </div>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "_comment": "ReFind global theme config. Colors are derived at runtime from .colors — edit that file instead of the colors section here.",
+
+  "site": {
+    "name": "ReFind",
+    "tagline": "Lost and Found Portal",
+    "copyright": "2026 ReFind — Helping communities reconnect."
+  },
+
+  "fonts": {
+    "display": {
+      "name": "Playfair Display",
+      "google_import": "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&display=swap",
+      "css_stack": "'Playfair Display', Georgia, 'Times New Roman', serif",
+      "letter_spacing": "0em"
+    },
+    "body": {
+      "name": "Inter",
+      "google_import": "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap",
+      "css_stack": "'Inter', 'Segoe UI', system-ui, sans-serif"
+    }
+  },
+
+  "colors": {
+    "_comment": "⚠️  DO NOT EDIT THIS SECTION MANUALLY. theme.py derives all values from .colors at runtime. Edit .colors to change the site's palette.",
+
+    "primary":       "#3D8B68",
+    "primary_dark":  "#2A6049",
+    "primary_light": "#5DB88A",
+    "primary_pale":  "#A8E6CF",
+    "primary_faint": "#DCEDC1",
+
+    "secondary":       "#2C5F8A",
+    "secondary_dark":  "#1E4260",
+    "secondary_light": "#4A7FA8",
+    "secondary_pale":  "#93C1DB",
+    "secondary_faint": "#D6EAF3",
+
+    "accent":       "#D97B3A",
+    "accent_dark":  "#A85E2C",
+    "accent_light": "#E29A61",
+    "accent_pale":  "#F0C49D",
+    "accent_faint": "#FAE8D5",
+
+    "bg_page":    "#FDFCF0",
+    "bg_surface": "#F7F5E6",
+    "bg_muted":   "#EBE8D0",
+
+    "text_heading": "#1a2e24",
+    "text_body":    "#374151",
+    "text_muted":   "#6B7280",
+    "text_faint":   "#9CA3AF",
+
+    "border": "#EBE8D0",
+
+    "status_submitted_bg":     "#EFF6FF",
+    "status_submitted_text":   "#1D4ED8",
+    "status_submitted_border": "#BFDBFE",
+
+    "status_review_bg":        "#FEFCE8",
+    "status_review_text":      "#A16207",
+    "status_review_border":    "#FEF08A",
+
+    "status_matched_bg":       "#FAE8D5",
+    "status_matched_text":     "#A85E2C",
+    "status_matched_border":   "#F0C49D",
+
+    "status_resolved_bg":      "#DCEDC1",
+    "status_resolved_text":    "#2A6049",
+    "status_resolved_border":  "#A8E6CF",
+
+    "status_closed_bg":    "#F9FAFB",
+    "status_closed_text":  "#4B5563",
+    "status_closed_border":"#E5E7EB"
+  },
+
+  "translation": {
+    "enabled": true,
+    "default_lang": "en",
+    "widget_position": "top-right",
+    "supported_langs": ["en", "hi", "te", "ta", "kn", "ml", "bn", "fr", "de", "es", "ar", "zh", "ja", "ko", "ru", "pt"]
+  }
+}

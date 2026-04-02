@@ -1,0 +1,72 @@
+<!-- Admin shared head partial. Usage in parent templates: include 'admin/_head.html' -->
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>{{ css_vars | safe }}</style>
+<style>
+    body { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; background: #F7F7F7; color: #222; }
+    h1,h2,h3,h4 { color: #222; font-weight: 700; }
+
+    .admin-sidebar { background: #222222; }
+    .admin-sidebar-link {
+        color: rgba(255,255,255,0.6);
+        display: flex; align-items: center; gap: 0.75rem;
+        padding: 0.625rem 1rem; border-radius: 0.625rem;
+        font-size: 0.875rem; font-weight: 500;
+        transition: background 0.15s, color 0.15s;
+        text-decoration: none;
+    }
+    .admin-sidebar-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+    .admin-sidebar-active { background: rgba(255,56,92,0.2) !important; color: #FF385C !important; font-weight: 700; }
+
+    .admin-btn {
+        background: #FF385C; color: #fff;
+        border-radius: 0.625rem; padding: 0.55rem 1rem;
+        font-weight: 700; font-size: 0.8rem;
+        transition: opacity 0.15s; border: none; cursor: pointer;
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+    .admin-btn:hover { opacity: 0.88; }
+    .admin-btn-outline {
+        background: #fff; color: #222;
+        border: 1.5px solid #DDDDDD;
+        border-radius: 0.625rem; padding: 0.55rem 1rem;
+        font-weight: 600; font-size: 0.8rem;
+        transition: background 0.15s; cursor: pointer;
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+    .admin-btn-outline:hover { background: #F7F7F7; }
+
+    .admin-card {
+        background: #fff;
+        border-radius: 1rem;
+        border: 1px solid #EBEBEB;
+        padding: 1.5rem;
+    }
+
+    input, textarea, select {
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        border: 1.5px solid #DDDDDD;
+        border-radius: 0.625rem;
+        background: #F9FAFB;
+        color: #222;
+        padding: 0.6rem 0.9rem;
+        font-size: 0.875rem;
+    }
+    input:focus, textarea:focus, select:focus {
+        outline: none;
+        border-color: #FF385C;
+        box-shadow: 0 0 0 3px rgba(255,56,92,0.12);
+    }
+
+    .status-submitted   { background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; border-radius:9999px; padding:0.18rem 0.7rem; font-size:0.72rem; font-weight:700; display:inline-block; }
+    .status-under_review{ background:#FEFCE8; color:#854D0E; border:1px solid #FDE68A; border-radius:9999px; padding:0.18rem 0.7rem; font-size:0.72rem; font-weight:700; display:inline-block; }
+    .status-matched     { background:#FFF7ED; color:#C2410C; border:1px solid #FED7AA; border-radius:9999px; padding:0.18rem 0.7rem; font-size:0.72rem; font-weight:700; display:inline-block; }
+    .status-resolved    { background:#F0FDF4; color:#15803D; border:1px solid #BBF7D0; border-radius:9999px; padding:0.18rem 0.7rem; font-size:0.72rem; font-weight:700; display:inline-block; }
+    .status-closed      { background:#F9FAFB; color:#4B5563; border:1px solid #E5E7EB; border-radius:9999px; padding:0.18rem 0.7rem; font-size:0.72rem; font-weight:700; display:inline-block; }
+
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: #f0f0f0; }
+    ::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+</style>

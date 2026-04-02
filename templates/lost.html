@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}ReFind | Report a Lost Item{% endblock %}
+{% block nav_lost %}nav-link-active{% endblock %}
+{% block mnav_lost %}font-semibold text-[#FF385C]{% endblock %}
+
+{% block head %}
+<style>
+    .form-label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #717171;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        margin-bottom: 0.5rem;
+    }
+    .form-input {
+        width: 100%;
+        padding: 0.9rem 1.1rem;
+        border: 1.5px solid #DDDDDD;
+        border-radius: 0.75rem;
+        font-size: 0.9rem;
+        color: #222;
+        background: #fff;
+        transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .form-input:focus {
+        border-color: #222;
+        box-shadow: 0 0 0 3px rgba(34,34,34,0.07);
+        outline: none;
+    }
+    .form-input::placeholder { color: #B0B0B0; }
+    .submit-btn {
+        width: 100%;
+        padding: 1rem;
+        background: linear-gradient(135deg, #FF385C 0%, #D90B2F 100%);
+        color: #fff;
+        font-weight: 700;
+        font-size: 1rem;
+        border-radius: 0.875rem;
+        border: none;
+        cursor: pointer;
+        transition: opacity 0.2s, transform 0.15s;
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    }
+    .submit-btn:hover { opacity: 0.88; transform: translateY(-1px); }
+    .step-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+    }
+    .step-dot {
+        width: 8px; height: 8px;
+        border-radius: 9999px;
+        background: #EBEBEB;
+    }
+    .step-dot.active { background: #FF385C; width: 24px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-4 py-12 md:py-16">
+
+    <!-- Back link -->
+    <div class="mb-8 fade-up">
+        <a href="/" class="inline-flex items-center gap-1.5 text-gray-500 text-sm font-medium hover:text-gray-900 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Back to Home
+        </a>
+    </div>
+
+    <div class="fade-up fade-up-1">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#FF385C] mb-2">Lost something?</p>
+        <h1 class="text-4xl font-bold text-gray-900 mb-2 tracking-tight">Report a Lost Item</h1>
+        <p class="text-gray-400 text-sm mb-10">Fill in the details below. You'll receive a tracking ID via email.</p>
+    </div>
+
+    {% if error %}
+    <div class="mb-6 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm flex items-center gap-2 fade-up">
+        <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <form action="/add-lost" method="POST" enctype="multipart/form-data" class="space-y-6 fade-up fade-up-2">
+
+        <!-- Category -->
+        <div>
+            <label class="form-label">Category *</label>
+            <select name="category" required class="form-input">
+                {% for cat in categories %}
+                <option value="{{ cat }}">{{ cat }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- Item name -->
+        <div>
+            <label class="form-label">Item Name *</label>
+            <input type="text" name="title" required placeholder="e.g. Black Leather Wallet" class="form-input">
+        </div>
+
+        <!-- Location + Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+                <label class="form-label">Location Lost *</label>
+                <input type="text" name="location" required placeholder="Library, Block C…" class="form-input">
+            </div>
+            <div>
+                <label class="form-label">Date Lost *</label>
+                <input type="date" name="date" required class="form-input">
+            </div>
+        </div>
+
+        <!-- Photo upload -->
+        <div>
+            <label class="form-label">Photo *</label>
+            <div style="border: 2px dashed #DDDDDD; border-radius: 0.875rem; padding: 2rem; text-align: center; background: #FAFAFA; cursor: pointer; transition: border-color 0.15s;"
+                 id="upload-zone"
+                 onclick="document.getElementById('file-input').click()">
+                <svg class="w-10 h-10 text-gray-300 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                <p class="text-sm font-medium text-gray-600" id="upload-label">Click to upload a photo</p>
+                <p class="text-xs text-gray-400 mt-1">JPEG or PNG, max 5 MB</p>
+            </div>
+            <input type="file" id="file-input" name="imgs" required accept="image/*" class="hidden"
+                   onchange="document.getElementById('upload-label').textContent = this.files[0]?.name || 'Click to upload a photo'">
+        </div>
+
+        <!-- Description -->
+        <div>
+            <label class="form-label">Description</label>
+            <textarea name="desc" rows="3" placeholder="Colour, brand, any distinguishing features…" class="form-input" style="resize:none;"></textarea>
+        </div>
+
+        <!-- Email -->
+        <div>
+            <label class="form-label">Your Email *</label>
+            <input type="email" name="contact" required placeholder="you@example.com" class="form-input">
+            <p class="text-xs text-gray-400 mt-1.5">Your tracking ID will be sent here. One submission per email.</p>
+        </div>
+
+        <!-- Privacy note -->
+        <div class="flex items-start gap-3 bg-gray-50 rounded-xl p-4 border border-gray-100 text-sm text-gray-500">
+            <svg class="w-4 h-4 mt-0.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <p>Your email is only used to send your tracking ID and relevant updates. We never share your details.</p>
+        </div>
+
+        <div class="pt-2 space-y-3">
+            <button type="submit" class="submit-btn">Submit Report</button>
+            <a href="/" class="block text-center text-sm text-gray-400 hover:text-gray-600 transition-colors">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script>
+    const zone = document.getElementById('upload-zone');
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.style.borderColor = '#FF385C'; });
+    zone.addEventListener('dragleave', () => { zone.style.borderColor = '#DDDDDD'; });
+    zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.style.borderColor = '#DDDDDD';
+        const f = e.dataTransfer.files[0];
+        if(f) { document.getElementById('file-input').files = e.dataTransfer.files; document.getElementById('upload-label').textContent = f.name; }
+    });
+</script>
+{% endblock %}

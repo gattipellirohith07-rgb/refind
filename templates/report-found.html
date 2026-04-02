@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}ReFind | I Found This Item{% endblock %}
+
+{% block head %}
+<style>
+    .form-label { display:block; font-size:0.8rem; font-weight:700; color:#717171; text-transform:uppercase; letter-spacing:0.06em; margin-bottom:0.5rem; }
+    .form-input { width:100%; padding:0.9rem 1.1rem; border:1.5px solid #DDDDDD; border-radius:0.75rem; font-size:0.9rem; color:#222; background:#fff; transition:border-color 0.15s, box-shadow 0.15s; }
+    .form-input:focus { border-color:#222; box-shadow:0 0 0 3px rgba(34,34,34,0.07); outline:none; }
+    .form-input::placeholder { color:#B0B0B0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto px-4 py-12 md:py-16">
+
+    <div class="mb-8 fade-up">
+        <a href="/item/{{ item['uuid'] }}" class="inline-flex items-center gap-1.5 text-gray-400 text-sm font-medium hover:text-gray-800 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+            Back to Item
+        </a>
+    </div>
+
+    <div class="fade-up fade-up-1">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="h-12 w-12 bg-red-50 rounded-full flex items-center justify-center text-2xl">🎉</div>
+            <div>
+                <h1 class="text-2xl font-bold text-gray-900">I Found This Item!</h1>
+                <p class="text-gray-400 text-sm">You're helping someone get their item back.</p>
+            </div>
+        </div>
+
+        <!-- Item summary card -->
+        <div class="flex items-center gap-4 bg-gray-50 rounded-xl p-4 mb-8 border border-[#EBEBEB]">
+            <div class="h-12 w-12 bg-white rounded-xl flex items-center justify-center shadow-sm text-2xl border border-[#EBEBEB]">📦</div>
+            <div>
+                <p class="text-xs text-gray-400 font-bold uppercase tracking-wide">Lost Item</p>
+                <p class="font-bold text-gray-800">{{ item["item_name"] }}</p>
+                <p class="text-xs text-gray-400">{{ item["location"] }} · {{ item["date"] }}</p>
+            </div>
+        </div>
+
+        {% if error %}
+        <div class="mb-6 px-4 py-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm flex items-center gap-2">
+            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form action="/report-found/{{ item['uuid'] }}" method="POST" class="space-y-5">
+
+            <div>
+                <label class="form-label">Your Name *</label>
+                <input type="text" name="finder_name" required placeholder="Your full name" class="form-input">
+            </div>
+
+            <div>
+                <label class="form-label">Your Email *</label>
+                <input type="email" name="finder_contact" required placeholder="so the owner can reach you" class="form-input">
+            </div>
+
+            <div>
+                <label class="form-label">Where did you find it? *</label>
+                <input type="text" name="finder_location" required placeholder="Library, canteen, near gate B…" class="form-input">
+            </div>
+
+            <div>
+                <label class="form-label">Additional Note</label>
+                <textarea name="note" rows="3" placeholder="Any extra info (e.g. item is at reception desk)" class="form-input" style="resize:none;"></textarea>
+            </div>
+
+            <div class="flex items-start gap-3 bg-gray-50 rounded-xl p-4 border border-gray-100 text-sm text-gray-500">
+                <svg class="w-4 h-4 mt-0.5 text-gray-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <p>Your contact details will be shared with the item owner so they can arrange collection. We'll notify them immediately.</p>
+            </div>
+
+            <div class="pt-1 space-y-3">
+                <button type="submit" style="width:100%;padding:1rem;background:linear-gradient(135deg,#FF385C 0%,#D90B2F 100%);color:#fff;font-weight:700;font-size:1rem;border-radius:0.875rem;border:none;cursor:pointer;transition:opacity 0.2s;font-family:'Inter','Segoe UI',system-ui,sans-serif;">
+                    Submit — I Found This Item
+                </button>
+                <a href="/item/{{ item['uuid'] }}" class="block text-center text-sm text-gray-400 hover:text-gray-600 transition-colors">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

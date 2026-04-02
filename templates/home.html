@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% block title %}ReFind — Lost & Found Portal{% endblock %}
+{% block nav_home %}nav-link-active{% endblock %}
+{% block mnav_home %}font-semibold text-[#FF385C]{% endblock %}
+
+{% block head %}
+<style>
+    /* Hero gradient */
+    .hero-section {
+        background: linear-gradient(160deg, #fff5f7 0%, #fff 60%);
+        min-height: 520px;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+    }
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: -80px; right: -80px;
+        width: 500px; height: 500px;
+        background: radial-gradient(circle, rgba(255,56,92,0.08) 0%, transparent 70%);
+        pointer-events: none;
+    }
+    .hero-section::after {
+        content: '';
+        position: absolute;
+        bottom: -60px; left: -60px;
+        width: 350px; height: 350px;
+        background: radial-gradient(circle, rgba(255,56,92,0.05) 0%, transparent 70%);
+        pointer-events: none;
+    }
+
+    /* Pill search bar (Airbnb signature) */
+    .search-pill {
+        background: #fff;
+        border: 1.5px solid #DDDDDD;
+        border-radius: 9999px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        display: flex;
+        align-items: stretch;
+        overflow: hidden;
+        max-width: 600px;
+        width: 100%;
+        transition: box-shadow 0.2s;
+    }
+    .search-pill:focus-within {
+        box-shadow: 0 6px 28px rgba(0,0,0,0.16);
+        border-color: #aaa;
+    }
+    .search-pill input {
+        flex: 1;
+        border: none;
+        border-radius: 0;
+        padding: 1rem 1.5rem;
+        font-size: 0.9rem;
+        background: transparent;
+        box-shadow: none;
+    }
+    .search-pill input:focus { box-shadow: none; border: none; }
+    .search-pill-btn {
+        background: #FF385C;
+        border: none;
+        padding: 0.6rem 1rem;
+        margin: 0.4rem;
+        border-radius: 9999px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.2s;
+        color: #fff;
+        gap: 0.4rem;
+        font-weight: 600;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+    .search-pill-btn:hover { opacity: 0.88; }
+
+    /* Stats strip */
+    .stats-strip {
+        background: #fff;
+        border-top: 1px solid #EBEBEB;
+        border-bottom: 1px solid #EBEBEB;
+    }
+
+    /* How it works step */
+    .step-card {
+        background: #F7F7F7;
+        border-radius: 1.25rem;
+        padding: 2rem 1.5rem;
+        transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .step-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 32px rgba(0,0,0,0.08);
+    }
+    .step-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem; height: 3rem;
+        background: #FF385C;
+        color: #fff;
+        border-radius: 9999px;
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin-bottom: 1.25rem;
+    }
+
+    /* CTA track section */
+    .track-cta {
+        background: linear-gradient(135deg, #FF385C 0%, #c41230 100%);
+        border-radius: 1.5rem;
+    }
+    .track-cta input {
+        background: rgba(255,255,255,0.15);
+        border: 1.5px solid rgba(255,255,255,0.3);
+        color: #fff;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1.25rem;
+    }
+    .track-cta input::placeholder { color: rgba(255,255,255,0.6); }
+    .track-cta input:focus { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.6); }
+    .track-cta-btn {
+        background: #fff;
+        color: #FF385C;
+        font-weight: 700;
+        border-radius: 0.75rem;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        cursor: pointer;
+        transition: opacity 0.2s;
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        font-size: 0.9rem;
+    }
+    .track-cta-btn:hover { opacity: 0.9; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<section class="hero-section px-4">
+    <div class="max-w-7xl mx-auto w-full py-16 md:py-24 relative z-10">
+        <div class="max-w-2xl fade-up">
+            <div class="inline-flex items-center gap-2 bg-red-50 text-[#FF385C] rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-widest mb-6">
+                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                Community Lost &amp; Found
+            </div>
+
+            <h1 class="text-5xl md:text-6xl font-bold text-gray-900 mb-5 leading-tight tracking-tight">
+                Lost something?<br>
+                <em class="not-italic text-[#FF385C]" style="font-style:italic; font-family:'Playfair Display',serif;">We'll find it.</em>
+            </h1>
+            <p class="text-gray-500 text-lg mb-10 leading-relaxed max-w-xl">
+                A friendly space where communities help each other reconnect with lost belongings — fast, simple, and free.
+            </p>
+
+            <!-- Pill search bar -->
+            <form action="/found" method="GET">
+                <div class="search-pill fade-up fade-up-1">
+                    <input type="text" name="q" placeholder="Search for a wallet, phone, keys…">
+                    <button type="submit" class="search-pill-btn">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                        Search
+                    </button>
+                </div>
+            </form>
+
+            <div class="flex flex-wrap gap-3 mt-5 fade-up fade-up-2">
+                <a href="/lost"  class="btn-primary">Report a Lost Item</a>
+                <a href="/found" class="btn-outline">Browse All Items</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats strip -->
+<section class="stats-strip py-6 fade-up fade-up-1">
+    <div class="max-w-7xl mx-auto px-4 grid grid-cols-3 gap-4 text-center">
+        <div>
+            <p class="text-3xl font-bold text-gray-900">{{ total }}</p>
+            <p class="text-gray-400 text-sm mt-0.5">Items reported</p>
+        </div>
+        <div>
+            <p class="text-3xl font-bold text-[#FF385C]">{{ solved }}</p>
+            <p class="text-gray-400 text-sm mt-0.5">Resolved</p>
+        </div>
+        <div>
+            <p class="text-3xl font-bold text-gray-900">24h</p>
+            <p class="text-gray-400 text-sm mt-0.5">Avg. response</p>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="py-20 px-4">
+    <div class="max-w-7xl mx-auto">
+        <div class="mb-12 fade-up">
+            <p class="text-xs font-bold uppercase tracking-widest text-[#FF385C] mb-2">Simple process</p>
+            <h2 class="text-3xl font-bold text-gray-900">How it works</h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {% for step in [
+                ("01", "Report your item", "Fill in details about your lost item — name, location, date, and a photo.", "/lost", "Report Now"),
+                ("02", "We review & match", "Our team reviews the submission and tries to match it with found items in the database.", None, None),
+                ("03", "Track & Resolve", "Use your unique tracking ID to follow your case until it's resolved.", "/track", "Track →")
+            ] %}
+            <div class="step-card fade-up fade-up-{{ loop.index }}">
+                <div class="step-number">{{ step[0] }}</div>
+                <h3 class="font-bold text-gray-900 text-lg mb-2">{{ step[1] }}</h3>
+                <p class="text-gray-500 text-sm leading-relaxed">{{ step[2] }}</p>
+                {% if step[3] %}
+                <a href="{{ step[3] }}" class="inline-flex items-center gap-1 text-[#FF385C] font-semibold text-sm mt-4 hover:underline">
+                    {{ step[4] }}
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/></svg>
+                </a>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Divider -->
+<div class="max-w-7xl mx-auto px-4"><hr class="border-[#EBEBEB]"></div>
+
+<!-- Recent items -->
+{% if recent %}
+<section class="py-16 px-4">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex items-end justify-between mb-8 fade-up">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-widest text-[#FF385C] mb-1">Latest reports</p>
+                <h2 class="text-3xl font-bold text-gray-900">Recently Reported</h2>
+            </div>
+            <a href="/found" class="text-gray-800 font-semibold text-sm underline hover:text-[#FF385C] transition-colors">View all →</a>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for i in recent %}
+            <a href="/item/{{ i['uuid'] }}" class="listing-card block no-underline group fade-up fade-up-{{ loop.index }}">
+                <!-- Photo -->
+                <div class="listing-img-wrap mb-3">
+                    {% if i.get('has_image') %}
+                    <img src="/item-thumb/{{ i['uuid'] }}" alt="{{ i['item_name'] }}" loading="lazy">
+                    {% else %}
+                    <div class="w-full h-full flex items-center justify-center bg-gray-100" style="aspect-ratio:4/3">
+                        <svg class="w-12 h-12 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                    </div>
+                    {% endif %}
+                    <!-- Overlay badges -->
+                    <div class="absolute top-3 left-3">
+                        <span class="bg-white/90 backdrop-blur-sm text-red-600 text-xs font-bold rounded-full px-2.5 py-1 shadow-sm uppercase tracking-wide">Lost</span>
+                    </div>
+                    {% if i.get("category") %}
+                    <div class="absolute top-3 right-3">
+                        <span class="bg-white/90 backdrop-blur-sm text-gray-700 text-xs font-semibold rounded-full px-2.5 py-1 shadow-sm">{{ i["category"] }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Info row -->
+                <div class="flex justify-between items-start">
+                    <div class="flex-1 min-w-0">
+                        <h3 class="font-bold text-gray-900 text-base truncate group-hover:text-[#FF385C] transition-colors">{{ i["item_name"] }}</h3>
+                        <div class="flex items-center gap-1 text-gray-400 text-sm mt-0.5">
+                            <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                            <span class="truncate">{{ i["location"] }}</span>
+                        </div>
+                    </div>
+                    <span class="text-gray-400 text-xs ml-2 shrink-0">{{ i["date"] }}</span>
+                </div>
+                <div class="mt-2">
+                    <span class="status-{{ i.get('status','submitted') }}">{{ STATUS_META[i.get('status','submitted')]['icon'] }} {{ STATUS_META[i.get('status','submitted')]['label'] }}</span>
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Track CTA banner -->
+<section class="py-16 px-4">
+    <div class="max-w-4xl mx-auto">
+        <div class="track-cta px-8 md:px-14 py-12 text-white text-center fade-up">
+            <p class="text-xs font-bold uppercase tracking-widest opacity-70 mb-3">Already submitted a report?</p>
+            <h2 class="text-3xl font-bold mb-2">Track your item</h2>
+            <p class="opacity-80 text-sm mb-8">Enter your tracking ID to check the current status of your report.</p>
+            <form action="/track" method="GET" class="flex gap-3 max-w-md mx-auto">
+                <input type="text" name="id" placeholder="e.g. aB3xYz" required class="flex-1 text-sm">
+                <button type="submit" class="track-cta-btn">Track</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

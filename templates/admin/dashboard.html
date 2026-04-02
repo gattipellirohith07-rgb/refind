@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>{{ theme.site.name }} Admin — Dashboard</title>
+    {% include 'admin/_head.html' %}
+</head>
+<body class="min-h-screen" style="background:#F7F7F7;">
+
+<div class="flex min-h-screen">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar w-60 flex flex-col py-6 px-3 shrink-0 hidden md:flex" style="min-height:100vh;">
+        <div class="flex items-center gap-2 mb-10 px-3">
+            <svg width="26" height="26" viewBox="0 0 30 30" fill="none"><path d="M15 2C10.8 2 7.5 5.2 7.5 9.2C7.5 15 15 23 15 23C15 23 22.5 15 22.5 9.2C22.5 5.2 19.2 2 15 2Z" fill="#FF385C"/><circle cx="15" cy="9.5" r="3" fill="white"/></svg>
+            <span style="font-weight:800;color:#fff;font-size:1.2rem;letter-spacing:-0.02em;">refind</span>
+            <span style="font-size:0.65rem;background:rgba(255,56,92,0.2);color:#FF385C;padding:2px 8px;border-radius:9999px;font-weight:700;margin-left:2px;">ADMIN</span>
+        </div>
+
+        <nav class="space-y-1 flex-grow">
+            <a href="/admin"       class="admin-sidebar-link admin-sidebar-active">📋 Dashboard</a>
+            <a href="/admin/stats" class="admin-sidebar-link">📊 Analytics</a>
+            <a href="/"  target="_blank" class="admin-sidebar-link">🌐 View Site</a>
+        </nav>
+
+        <div class="mt-4 pt-4" style="border-top:1px solid rgba(255,255,255,0.08);">
+            <a href="/admin/logout" class="admin-sidebar-link" style="opacity:0.6;">🚪 Logout</a>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+
+        <!-- Top bar -->
+        <header style="background:#fff;border-bottom:1px solid #EBEBEB;padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;">
+            <h1 style="font-size:1.25rem;font-weight:800;color:#222;">Dashboard</h1>
+            <div class="flex items-center gap-3">
+                <span style="font-size:0.8rem;color:#717171;">Admin</span>
+                <a href="/admin/logout" style="font-size:0.8rem;font-weight:700;color:#FF385C;text-decoration:none;">Logout</a>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-auto p-6">
+
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}{% for cat, msg in messages %}
+            <div class="mb-5 px-4 py-3 rounded-xl text-sm font-semibold
+                {{ 'bg-green-50 text-green-700 border border-green-200' if cat == 'success' else 'bg-red-50 text-red-700 border border-red-200' }}">
+                {{ msg }}
+            </div>
+            {% endfor %}{% endif %}
+            {% endwith %}
+
+            <!-- Stat cards -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+                <a href="/admin" class="admin-card hover:shadow-md transition-shadow text-center" style="padding:1.25rem 1rem;">
+                    <p style="font-size:1.75rem;font-weight:800;color:#222;">{{ counts.total }}</p>
+                    <p style="font-size:0.7rem;color:#717171;margin-top:0.25rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">Total</p>
+                </a>
+                {% for key, meta in STATUS_META.items() %}
+                <a href="/admin?status={{ key }}" class="admin-card hover:shadow-md transition-shadow text-center" style="padding:1.25rem 1rem;">
+                    <p style="font-size:1.75rem;font-weight:800;color:#222;">{{ counts[key] }}</p>
+                    <p style="font-size:0.7rem;color:#717171;margin-top:0.25rem;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;">{{ meta.label }}</p>
+                </a>
+                {% endfor %}
+            </div>
+
+            <!-- Filters -->
+            <form method="GET" action="/admin" class="admin-card mb-6 flex flex-wrap gap-3 items-end">
+                <div class="flex-1 min-w-40">
+                    <label style="display:block;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#717171;margin-bottom:0.4rem;">Search</label>
+                    <input type="text" name="q" value="{{ q }}" placeholder="Name, location…" style="width:100%;">
+                </div>
+                <div class="min-w-32">
+                    <label style="display:block;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#717171;margin-bottom:0.4rem;">Status</label>
+                    <select name="status" style="width:100%;">
+                        <option value="">All</option>
+                        {% for key, meta in STATUS_META.items() %}
+                        <option value="{{ key }}" {% if status_f == key %}selected{% endif %}>{{ meta.label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="min-w-32">
+                    <label style="display:block;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#717171;margin-bottom:0.4rem;">Category</label>
+                    <select name="category" style="width:100%;">
+                        <option value="">All</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}" {% if category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="flex gap-2">
+                    <button type="submit" class="admin-btn">Filter</button>
+                    {% if status_f or category or q %}
+                    <a href="/admin" class="admin-btn-outline" style="display:inline-block;">Clear</a>
+                    {% endif %}
+                </div>
+            </form>
+
+            <!-- Table -->
+            <div class="admin-card" style="padding:0;overflow:hidden;">
+                <div style="padding:1rem 1.25rem;border-bottom:1px solid #EBEBEB;display:flex;align-items:center;justify-content:space-between;">
+                    <h2 style="font-size:0.875rem;font-weight:700;color:#222;">Items <span style="color:#717171;font-weight:400;">({{ items|length }})</span></h2>
+                </div>
+
+                {% if items %}
+                <div class="overflow-x-auto">
+                    <table style="width:100%;font-size:0.85rem;">
+                        <thead>
+                            <tr style="background:#F9FAFB;font-size:0.7rem;color:#717171;text-transform:uppercase;letter-spacing:0.06em;">
+                                <th style="padding:0.75rem 1.25rem;text-align:left;font-weight:700;">Item</th>
+                                <th style="padding:0.75rem 1rem;text-align:left;font-weight:700;">Category</th>
+                                <th style="padding:0.75rem 1rem;text-align:left;font-weight:700;">Location</th>
+                                <th style="padding:0.75rem 1rem;text-align:left;font-weight:700;">Date</th>
+                                <th style="padding:0.75rem 1rem;text-align:left;font-weight:700;">Status</th>
+                                <th style="padding:0.75rem 1rem;text-align:left;font-weight:700;">Contact</th>
+                                <th style="padding:0.75rem 1rem;text-align:left;font-weight:700;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for i in items %}
+                            <tr style="border-top:1px solid #F3F4F6;transition:background 0.12s;" onmouseover="this.style.background='#FAFAFA'" onmouseout="this.style.background=''">
+                                <td style="padding:0.85rem 1.25rem;font-weight:600;color:#222;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ i["item_name"] }}</td>
+                                <td style="padding:0.85rem 1rem;color:#717171;">{{ i.get("category","—") }}</td>
+                                <td style="padding:0.85rem 1rem;color:#717171;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ i["location"] }}</td>
+                                <td style="padding:0.85rem 1rem;color:#717171;white-space:nowrap;">{{ i["date"] }}</td>
+                                <td style="padding:0.85rem 1rem;">
+                                    {% set s = i.get("status","submitted") %}
+                                    <span class="status-{{ s }}">{{ STATUS_META[s]["icon"] }} {{ STATUS_META[s]["label"] }}</span>
+                                </td>
+                                <td style="padding:0.85rem 1rem;color:#717171;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">{{ i["contact"] }}</td>
+                                <td style="padding:0.85rem 1rem;">
+                                    <a href="/admin/item/{{ i['uuid'] }}" style="font-size:0.8rem;font-weight:700;color:#FF385C;text-decoration:none;" onmouseover="this.style.textDecoration='underline'" onmouseout="this.style.textDecoration='none'">Manage →</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div style="text-align:center;padding:4rem;color:#717171;">
+                    <p style="font-size:2.5rem;margin-bottom:0.75rem;">📭</p>
+                    <p style="font-size:0.875rem;">No items match your filters.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Pagination -->
+            {% if total_pages > 1 %}
+            <nav class="mt-6 flex items-center justify-center gap-1.5">
+                {% set base = "/admin?q=" ~ q ~ "&status=" ~ status_f ~ "&category=" ~ category %}
+                {% if page > 1 %}
+                <a href="{{ base }}&page={{ page - 1 }}" class="admin-btn-outline">← Prev</a>
+                {% endif %}
+                {% for p in range(1, total_pages + 1) %}
+                    {% if p == page %}
+                    <span style="padding:0.4rem 0.85rem;border-radius:0.5rem;background:#FF385C;color:#fff;font-size:0.875rem;font-weight:700;">{{ p }}</span>
+                    {% elif p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                    <a href="{{ base }}&page={{ p }}" class="admin-btn-outline" style="padding:0.4rem 0.85rem;">{{ p }}</a>
+                    {% elif p == page - 3 or p == page + 3 %}
+                    <span style="color:#717171;font-size:0.875rem;padding:0 0.4rem;">…</span>
+                    {% endif %}
+                {% endfor %}
+                {% if page < total_pages %}
+                <a href="{{ base }}&page={{ page + 1 }}" class="admin-btn-outline">Next →</a>
+                {% endif %}
+            </nav>
+            <p style="text-align:center;font-size:0.75rem;color:#B0B0B0;margin-top:0.5rem;">Page {{ page }} of {{ total_pages }} · {{ total_items }} items</p>
+            {% endif %}
+
+        </main>
+    </div>
+</div>
+
+<!-- Theme editor floating button -->
+<button id="theme-toggle-btn" title="Edit Theme"
+        style="position:fixed;bottom:24px;right:24px;z-index:1000;width:48px;height:48px;border-radius:9999px;background:#FF385C;color:#fff;font-size:20px;box-shadow:0 4px 20px rgba(255,56,92,0.35);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+    🎨
+</button>
+
+<div id="theme-panel" style="display:none;position:fixed;bottom:84px;right:24px;z-index:1001;width:320px;background:#fff;border-radius:1rem;box-shadow:0 12px 48px rgba(0,0,0,0.18);border:1px solid #EBEBEB;overflow:hidden;">
+    <div style="background:#222;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;">
+        <span style="color:#fff;font-weight:800;font-size:0.95rem;letter-spacing:-0.01em;">Theme Editor</span>
+        <button onclick="document.getElementById('theme-panel').style.display='none'"
+                style="color:rgba(255,255,255,0.5);background:none;border:none;font-size:20px;cursor:pointer;line-height:1;">×</button>
+    </div>
+    <div style="padding:16px;max-height:60vh;overflow-y:auto;">
+        <p style="font-size:11px;color:#B0B0B0;margin-bottom:14px;">Edit <code>theme.json</code> color values. Click Apply to reload.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+            {% set color_fields = [
+                ('primary',       'Primary',       theme.colors.primary),
+                ('primary_dark',  'Primary Dark',  theme.colors.primary_dark),
+                ('primary_light', 'Primary Light', theme.colors.primary_light),
+                ('primary_pale',  'Primary Pale',  theme.colors.primary_pale),
+                ('bg_page',       'Page BG',       theme.colors.bg_page),
+                ('bg_surface',    'Surface BG',    theme.colors.bg_surface),
+            ] %}
+            {% for key, label, val in color_fields %}
+            <label style="font-size:11px;color:#717171;font-weight:600;">
+                {{ label }}
+                <div style="display:flex;align-items:center;gap:6px;margin-top:4px;">
+                    <input type="color" id="tc_{{ key }}" value="{{ val }}"
+                           style="width:32px;height:28px;padding:1px;border-radius:4px;cursor:pointer;border:1px solid #DDDDDD;">
+                    <input type="text" id="tv_{{ key }}" value="{{ val }}"
+                           style="flex:1;padding:4px 6px;font-size:11px;border-radius:4px;">
+                </div>
+            </label>
+            {% endfor %}
+        </div>
+        <button onclick="applyTheme()"
+                style="width:100%;padding:10px;background:#FF385C;color:#fff;border:none;border-radius:0.625rem;font-weight:700;font-size:0.85rem;cursor:pointer;font-family:'Inter','Segoe UI',system-ui,sans-serif;">
+            Apply &amp; Reload
+        </button>
+    </div>
+</div>
+
+<div id="apply-toast" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 20px;border-radius:20px;font-size:12px;z-index:9999;">
+    ✓ Saving…
+</div>
+
+<script>
+document.getElementById('theme-toggle-btn').onclick = function() {
+    var p = document.getElementById('theme-panel');
+    p.style.display = p.style.display === 'none' ? 'block' : 'none';
+};
+['primary','primary_dark','primary_light','primary_pale','bg_page','bg_surface'].forEach(function(k) {
+    var picker = document.getElementById('tc_' + k);
+    var text   = document.getElementById('tv_' + k);
+    if (!picker || !text) return;
+    picker.addEventListener('input', function() { text.value = picker.value; });
+    text.addEventListener('input', function() {
+        if (/^#[0-9A-Fa-f]{6}$/.test(text.value)) picker.value = text.value;
+    });
+});
+function applyTheme() {
+    var updates = {};
+    ['primary','primary_dark','primary_light','primary_pale','bg_page','bg_surface'].forEach(function(k) {
+        var el = document.getElementById('tv_' + k);
+        if (el) updates[k] = el.value;
+    });
+    var toast = document.getElementById('apply-toast');
+    toast.style.display = 'block';
+    fetch('/admin/update-theme', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates)
+    }).then(function(r) { return r.json(); })
+    .then(function(d) {
+        if (d.ok) { setTimeout(function() { location.reload(); }, 400); }
+        else { toast.textContent = '✗ ' + (d.error || 'Error'); setTimeout(function() { toast.style.display='none'; }, 2000); }
+    }).catch(function() { toast.style.display='none'; });
+}
+</script>
+</body>
+</html>

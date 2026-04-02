@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ theme.site.name }} Admin — Analytics</title>
+    {% include 'admin/_head.html' %}
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body style="background:#F7F7F7;">
+
+<div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar w-56 flex flex-col py-6 px-3 shrink-0 hidden md:flex">
+        <div class="flex items-center gap-2 mb-10 px-3">
+            <svg width="26" height="26" viewBox="0 0 30 30" fill="none"><path d="M15 2C10.8 2 7.5 5.2 7.5 9.2C7.5 15 15 23 15 23C15 23 22.5 15 22.5 9.2C22.5 5.2 19.2 2 15 2Z" fill="#FF385C"/><circle cx="15" cy="9.5" r="3" fill="white"/></svg>
+            <span style="font-weight:800;color:#fff;font-size:1.2rem;letter-spacing:-0.02em;">refind</span>
+            <span style="font-size:0.65rem;background:rgba(255,56,92,0.2);color:#FF385C;padding:2px 8px;border-radius:9999px;font-weight:700;margin-left:2px;">ADMIN</span>
+        </div>
+        <nav class="space-y-1 flex-grow">
+            <a href="/admin"       class="admin-sidebar-link">📋 Dashboard</a>
+            <a href="/admin/stats" class="admin-sidebar-link admin-sidebar-active">📊 Analytics</a>
+            <a href="/"  target="_blank" class="admin-sidebar-link">🌐 View Site</a>
+        </nav>
+        <div class="mt-4 pt-4" style="border-top:1px solid rgba(255,255,255,0.08);">
+            <a href="/admin/logout" class="admin-sidebar-link" style="opacity:0.6;">🚪 Logout</a>
+        </div>
+    </aside>
+
+    <div class="flex-1 flex flex-col">
+        <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="/admin" class="text-gray-400 hover:text-gray-600 text-sm transition-colors">← Dashboard</a>
+                <span class="text-gray-300">/</span>
+                <h1 style="font-size:1.25rem;font-weight:800;color:#222;">Analytics</h1>
+            </div>
+            <a href="/admin/logout" class="text-xs font-semibold text-red-500 hover:text-red-700">Logout</a>
+        </header>
+
+        <main class="flex-1 overflow-auto p-6 space-y-6">
+
+            <!-- KPI cards -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-xl border border-gray-200 p-5">
+                    <p class="text-3xl font-bold text-gray-800">{{ total }}</p>
+                    <p class="text-xs text-gray-400 mt-1 font-medium uppercase tracking-wide">Total Reports</p>
+                </div>
+                <div class="bg-white rounded-xl border border-gray-200 p-5">
+                    <p class="text-3xl font-bold text-green-600">{{ resolved }}</p>
+                    <p class="text-xs text-gray-400 mt-1 font-medium uppercase tracking-wide">Resolved</p>
+                </div>
+                <div class="bg-white rounded-xl border border-gray-200 p-5">
+                    <p class="text-3xl font-bold text-sage-700">{{ rate }}%</p>
+                    <p class="text-xs text-gray-400 mt-1 font-medium uppercase tracking-wide">Resolution Rate</p>
+                </div>
+                <div class="bg-white rounded-xl border border-gray-200 p-5">
+                    <p class="text-3xl font-bold text-orange-500">{{ status_counts.get('matched', 0) }}</p>
+                    <p class="text-xs text-gray-400 mt-1 font-medium uppercase tracking-wide">Pending Handoff</p>
+                </div>
+            </div>
+
+            <!-- Status breakdown + Category donut -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                <!-- Status breakdown -->
+                <div class="bg-white rounded-xl border border-gray-200 p-6">
+                    <h2 class="font-semibold text-gray-700 text-sm uppercase tracking-wide mb-5">Status Breakdown</h2>
+                    <div class="space-y-3">
+                        {% for key, meta in STATUS_META.items() %}
+                        {% set count = status_counts.get(key, 0) %}
+                        {% set pct = ((count / total * 100) | round(1)) if total else 0 %}
+                        <div>
+                            <div class="flex justify-between text-sm mb-1">
+                                <span class="font-medium text-gray-700">{{ meta.icon }} {{ meta.label }}</span>
+                                <span class="text-gray-400">{{ count }} <span class="text-xs">({{ pct }}%)</span></span>
+                            </div>
+                            <div class="w-full bg-gray-100 rounded-full h-2">
+                                <div class="h-2 rounded-full
+                                    {% if key == 'submitted' %}bg-blue-400
+                                    {% elif key == 'under_review' %}bg-yellow-400
+                                    {% elif key == 'matched' %}bg-orange-400
+                                    {% elif key == 'resolved' %}bg-green-500
+                                    {% else %}bg-gray-400{% endif %}"
+                                    style="width: {{ pct }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Category donut -->
+                <div class="bg-white rounded-xl border border-gray-200 p-6">
+                    <h2 class="font-semibold text-gray-700 text-sm uppercase tracking-wide mb-4">By Category</h2>
+                    {% if cat_labels %}
+                    <canvas id="catChart" height="200"></canvas>
+                    {% else %}
+                    <div class="flex items-center justify-center h-48 text-gray-300 text-sm">No data yet</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Daily submissions chart -->
+            <div class="bg-white rounded-xl border border-gray-200 p-6">
+                <h2 class="font-semibold text-gray-700 text-sm uppercase tracking-wide mb-4">Daily Submissions — Last 30 Days</h2>
+                <canvas id="dayChart" height="100"></canvas>
+            </div>
+
+            <!-- Category table -->
+            <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+                <div class="px-5 py-4 border-b border-gray-100">
+                    <h2 class="font-semibold text-gray-700 text-sm uppercase tracking-wide">Category Breakdown</h2>
+                </div>
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="bg-gray-50 text-xs text-gray-400 uppercase tracking-wide">
+                            <th class="px-5 py-3 text-left font-semibold">Category</th>
+                            <th class="px-5 py-3 text-left font-semibold">Count</th>
+                            <th class="px-5 py-3 text-left font-semibold">Share</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-100">
+                        {% for label, val in zip(cat_labels, cat_values) %}
+                        {% set pct = ((val / total * 100) | round(1)) if total else 0 %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-5 py-3 font-medium text-gray-700">{{ label }}</td>
+                            <td class="px-5 py-3 text-gray-500">{{ val }}</td>
+                            <td class="px-5 py-3">
+                                <div class="flex items-center gap-2">
+                                    <div class="flex-1 bg-gray-100 rounded-full h-1.5">
+                                        <div class="h-1.5 rounded-full bg-sage-500" style="width:{{ pct }}%"></div>
+                                    </div>
+                                    <span class="text-gray-400 text-xs w-10">{{ pct }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        </main>
+    </div>
+</div>
+
+<script>
+const root = getComputedStyle(document.documentElement);
+const primaryColor = root.getPropertyValue('--color-primary').trim();
+const primaryLight = root.getPropertyValue('--color-primary-light').trim();
+const primaryPale  = root.getPropertyValue('--color-primary-pale').trim();
+const primaryFaint = root.getPropertyValue('--color-primary-faint').trim();
+const primaryDark  = root.getPropertyValue('--color-primary-dark').trim();
+const PALETTE = [primaryColor, primaryLight, primaryPale, primaryFaint, primaryDark, '#7EC8A4', '#B5EAD7', '#e8f5e9'];
+
+// Category donut
+{% if cat_labels %}
+new Chart(document.getElementById('catChart'), {
+    type: 'doughnut',
+    data: {
+        labels: {{ cat_labels | tojson }},
+        datasets: [{ data: {{ cat_values | tojson }}, backgroundColor: PALETTE, borderWidth: 2, borderColor: '#fff' }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { position: 'right', labels: { font: { family: root.getPropertyValue('--font-body').replace(/'/g,'').split(',')[0].trim(), size: 12 }, padding: 12 } }
+        },
+        cutout: '62%'
+    }
+});
+{% endif %}
+
+// Daily submissions line chart
+new Chart(document.getElementById('dayChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ day_labels | tojson }},
+        datasets: [{
+            label: 'Submissions',
+            data: {{ day_values | tojson }},
+            backgroundColor: 'rgba(255,56,92,0.12)',
+            borderColor: '#FF385C',
+            borderWidth: 2,
+            borderRadius: 4,
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+            x: {
+                ticks: { font: { family: root.getPropertyValue('--font-body').replace(/'/g,'').split(',')[0].trim(), size: 10 }, maxTicksLimit: 10, maxRotation: 45 },
+                grid: { display: false }
+            },
+            y: {
+                beginAtZero: true,
+                ticks: { stepSize: 1, font: { family: root.getPropertyValue('--font-body').replace(/'/g,'').split(',')[0].trim(), size: 11 } },
+                grid: { color: 'rgba(0,0,0,0.05)' }
+            }
+        }
+    }
+});
+</script>
+</body>
+</html>

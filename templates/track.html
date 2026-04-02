@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}ReFind | Track Your Item{% endblock %}
+{% block nav_track %}nav-link-active{% endblock %}
+{% block mnav_track %}font-semibold text-[#FF385C]{% endblock %}
+
+{% block head %}
+<style>
+    .track-hero { background: linear-gradient(160deg, #fff5f7 0%, #fff 70%); }
+    .track-input-pill {
+        background: #fff;
+        border: 1.5px solid #DDDDDD;
+        border-radius: 9999px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        max-width: 480px;
+        width: 100%;
+        margin: 0 auto;
+        transition: box-shadow 0.2s;
+    }
+    .track-input-pill:focus-within { box-shadow: 0 6px 28px rgba(0,0,0,0.14); border-color: #aaa; }
+    .track-input-pill input {
+        flex: 1;
+        border: none;
+        border-radius: 0;
+        padding: 0.95rem 1.4rem;
+        font-size: 0.9rem;
+        background: transparent;
+        box-shadow: none;
+        min-width: 0;
+    }
+    .track-input-pill input:focus { border: none; box-shadow: none; }
+    .track-pill-btn {
+        background: #FF385C;
+        border: none;
+        margin: 0.4rem;
+        border-radius: 9999px;
+        cursor: pointer;
+        padding: 0.55rem 1.25rem;
+        font-weight: 700;
+        font-size: 0.85rem;
+        color: #fff;
+        font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        transition: opacity 0.2s;
+        white-space: nowrap;
+    }
+    .track-pill-btn:hover { opacity: 0.88; }
+
+    /* Timeline */
+    .timeline-item { display: flex; align-items: flex-start; gap: 1rem; position: relative; }
+    .timeline-item:not(:last-child)::before {
+        content: '';
+        position: absolute;
+        left: 16px;
+        top: 36px;
+        bottom: -20px;
+        width: 2px;
+        background: #EBEBEB;
+    }
+    .timeline-dot {
+        width: 34px; height: 34px;
+        border-radius: 9999px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        border: 2px solid #EBEBEB;
+        background: #fff;
+        position: relative;
+        z-index: 1;
+    }
+    .timeline-dot.done { background: #F0FDF4; border-color: #BBF7D0; }
+    .timeline-dot.active { background: #FF385C; border-color: #FF385C; color: #fff; font-size: 0.85rem; }
+    .timeline-dot.pending { background: #F9FAFB; border-color: #E5E7EB; opacity: 0.5; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Track Hero -->
+<section class="track-hero py-16 px-4">
+    <div class="max-w-2xl mx-auto text-center fade-up">
+        <p class="text-xs font-bold uppercase tracking-widest text-[#FF385C] mb-3">Check your report</p>
+        <h1 class="text-4xl font-bold text-gray-900 mb-3 tracking-tight">Track Your Item</h1>
+        <p class="text-gray-400 text-sm mb-10">Enter your tracking ID to see the current status of your report.</p>
+
+        <!-- Pill search -->
+        <form action="/track" method="GET">
+            <div class="track-input-pill">
+                <input type="text" name="id" value="{{ uid or '' }}" placeholder="Enter tracking ID (e.g. aB3xYz)" required>
+                <button type="submit" class="track-pill-btn">Track</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<div class="max-w-xl mx-auto px-4 pb-16">
+
+    <!-- Error state -->
+    {% if error %}
+    <div class="card p-8 text-center fade-up">
+        <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg class="w-7 h-7 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        </div>
+        <h3 class="font-bold text-gray-800 mb-1">Not found</h3>
+        <p class="text-gray-400 text-sm mb-2">{{ error }}</p>
+        <p class="text-gray-400 text-xs">Double-check the ID from the email we sent you.</p>
+    </div>
+    {% endif %}
+
+    <!-- Result -->
+    {% if result %}
+    <div class="card overflow-hidden fade-up">
+
+        <!-- Header -->
+        <div style="background:linear-gradient(135deg,#222 0%,#333 100%); padding:1.75rem 2rem; color:#fff;">
+            <p style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;opacity:0.5;margin-bottom:0.4rem;">Tracking ID</p>
+            <p style="font-size:1.6rem;font-weight:800;letter-spacing:0.04em;font-variant-numeric:tabular-nums;">{{ result.uid }}</p>
+            <p style="opacity:0.65;font-size:0.875rem;margin-top:0.25rem;">{{ result.item_name }}</p>
+        </div>
+
+        <div class="p-7">
+
+            <!-- Current status -->
+            <div class="flex items-center gap-3 mb-8 p-4 bg-gray-50 rounded-xl">
+                <span class="text-2xl">{{ result.status_info.icon }}</span>
+                <div class="flex-1">
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wide">Current Status</p>
+                    <p class="font-bold text-gray-800">{{ result.status_info.label }}</p>
+                </div>
+                <span class="status-{{ result.status }}">{{ result.status_info.label }}</span>
+            </div>
+
+            <!-- Timeline -->
+            <div class="space-y-5">
+                {% set steps = [
+                    ("submitted",    "📋", "Submitted",    "Your report has been received."),
+                    ("under_review", "🔍", "Under Review", "Our team is reviewing your submission."),
+                    ("matched",      "🔗", "Matched",      "A potential match has been found!"),
+                    ("resolved",     "✅", "Resolved",     "Your item has been successfully returned."),
+                    ("closed",       "🔒", "Closed",       "This case has been closed.")
+                ] %}
+                {% for s_key, s_icon, s_label, s_desc in steps %}
+                    {% set is_done    = result.all_steps[s_key]["step"] < result.status_info.step %}
+                    {% set is_current = s_key == result.status %}
+                    <div class="timeline-item">
+                        <div class="timeline-dot {% if is_current %}active{% elif is_done %}done{% else %}pending{% endif %}">
+                            {% if is_done %}
+                            <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                            {% elif is_current %}
+                            <span style="font-size:0.8rem;">{{ s_icon }}</span>
+                            {% else %}
+                            <span>{{ s_icon }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="pt-1.5 {% if not is_current and not is_done %}opacity-40{% endif %}">
+                            <p class="font-semibold text-sm {% if is_current %}text-gray-900{% else %}text-gray-500{% endif %}">{{ s_label }}</p>
+                            {% if is_current %}
+                            <p class="text-xs text-gray-400 mt-0.5">{{ s_desc }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Meta -->
+            <div class="mt-8 pt-6 border-t border-[#EBEBEB] grid grid-cols-2 gap-4 text-sm">
+                <div>
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wide mb-0.5">Date Lost</p>
+                    <p class="text-gray-700 font-medium">{{ result.date }}</p>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-400 font-bold uppercase tracking-wide mb-0.5">Location</p>
+                    <p class="text-gray-700 font-medium">{{ result.location }}</p>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="mt-6 flex gap-3">
+                <a href="/item/{{ result.uid }}" class="flex-1 text-center btn-outline text-sm py-2.5">View Details</a>
+                <a href="/" class="flex-1 text-center btn-primary text-sm py-2.5">Back to Home</a>
+            </div>
+
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}ReFind | Page Not Found{% endblock %}
+
+{% block content %}
+<div class="min-h-[75vh] flex items-center justify-center px-4 text-center">
+    <div class="fade-up">
+        <p style="font-size:7rem;font-weight:900;color:#EBEBEB;line-height:1;margin-bottom:1rem;">404</p>
+        <h1 class="text-2xl font-bold text-gray-800 mb-2">Page not found</h1>
+        <p class="text-gray-400 text-sm mb-8">The page or item you're looking for doesn't exist.</p>
+        <div class="flex gap-3 justify-center">
+            <a href="/" class="btn-primary">Go Home</a>
+            <a href="/found" class="btn-outline">Browse Items</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
